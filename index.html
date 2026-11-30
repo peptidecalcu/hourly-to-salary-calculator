@@ -1,1 +1,93 @@
-<!-- placeholder — will be replaced by the provided index.html via upload -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hourly to Salary Calculator NZ - Convert Your Hourly Rate to Annual Salary and Take-Home Pay</title>
+<meta name="description" content="Free hourly to salary calculator for New Zealand. Enter your hourly rate and hours per week to see your annual salary and your take-home pay after PAYE tax, ACC and KiwiSaver.">
+<style>
+  body { font-family: Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 24px; }
+  label { display: block; margin-top: 14px; font-weight: bold; }
+  input, select { width: 100%; padding: 10px; margin-top: 6px; font-size: 16px; box-sizing: border-box; }
+  button { margin-top: 20px; width: 100%; padding: 12px; font-size: 16px; background: #14532d; color: #fff; border: 0; cursor: pointer; }
+  #out { margin-top: 24px; background: #f4f4f4; padding: 16px; display: none; }
+  #out p { margin: 6px 0; font-size: 16px; }
+  .big { font-size: 20px; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Hourly to Salary Calculator (NZ)</h1>
+<p>Enter your hourly rate and the hours you work each week. The calculator works out your yearly salary and your take-home pay after PAYE tax, the ACC earners levy and KiwiSaver.</p>
+
+<label for="rate">Hourly rate (NZD)</label>
+<input type="number" id="rate" value="30" min="0" step="0.01">
+
+<label for="hours">Hours per week</label>
+<input type="number" id="hours" value="40" min="0" step="0.5">
+
+<label for="ks">KiwiSaver rate</label>
+<select id="ks">
+  <option value="0">Not in KiwiSaver</option>
+  <option value="0.03" selected>3%</option>
+  <option value="0.04">4%</option>
+  <option value="0.06">6%</option>
+  <option value="0.08">8%</option>
+  <option value="0.10">10%</option>
+</select>
+
+<label for="sl">Student loan (12% over $24,128 a year)</label>
+<select id="sl">
+  <option value="0" selected>No</option>
+  <option value="1">Yes</option>
+</select>
+
+<button onclick="calc()">Calculate</button>
+
+<div id="out">
+  <p class="big">Yearly salary: <span id="gross"></span></p>
+  <p>PAYE tax: <span id="tax"></span></p>
+  <p>ACC earners levy (1.75%): <span id="acc"></span></p>
+  <p>KiwiSaver: <span id="kiwi"></span></p>
+  <p>Student loan: <span id="loan"></span></p>
+  <p class="big">Take-home pay: <span id="net"></span> a year</p>
+  <p>That is <span id="netweek"></span> a week, <span id="netfort"></span> a fortnight and <span id="netmonth"></span> a month.</p>
+</div>
+
+<p>Tax rates used: 2025/26 New Zealand PAYE rates (10.5% to $15,600, 17.5% to $53,500, 30% to $78,100, 33% to $180,000, 39% over $180,000). For a full breakdown with every pay period, use the free <a href="https://nzpayecalculator.nz/hourly-rate/">hourly rate calculator at NZ PAYE Calculator</a>.</p>
+
+<script>
+function paye(g) {
+  var b = [[15600, 0.105], [53500, 0.175], [78100, 0.30], [180000, 0.33], [Infinity, 0.39]];
+  var tax = 0, prev = 0;
+  for (var i = 0; i < b.length; i++) {
+    if (g > prev) { tax += (Math.min(g, b[i][0]) - prev) * b[i][1]; prev = b[i][0]; }
+  }
+  return tax;
+}
+function fmt(n) { return "$" + n.toLocaleString("en-NZ", {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function calc() {
+  var rate = parseFloat(document.getElementById("rate").value) || 0;
+  var hours = parseFloat(document.getElementById("hours").value) || 0;
+  var ksRate = parseFloat(document.getElementById("ks").value);
+  var hasLoan = document.getElementById("sl").value === "1";
+  var gross = rate * hours * 52;
+  var tax = paye(gross);
+  var acc = gross * 0.0175;
+  var kiwi = gross * ksRate;
+  var loan = hasLoan ? Math.max(0, gross - 24128) * 0.12 : 0;
+  var net = gross - tax - acc - kiwi - loan;
+  document.getElementById("gross").textContent = fmt(gross);
+  document.getElementById("tax").textContent = fmt(tax);
+  document.getElementById("acc").textContent = fmt(acc);
+  document.getElementById("kiwi").textContent = fmt(kiwi);
+  document.getElementById("loan").textContent = fmt(loan);
+  document.getElementById("net").textContent = fmt(net);
+  document.getElementById("netweek").textContent = fmt(net / 52);
+  document.getElementById("netfort").textContent = fmt(net / 26);
+  document.getElementById("netmonth").textContent = fmt(net / 12);
+  document.getElementById("out").style.display = "block";
+}
+</script>
+</body>
+</html>
